@@ -1,0 +1,126 @@
+\subsection{Notebook 2: Geometric Image Windows and Observable Image Curves}
+
+\paragraph{Purpose.}
+This notebook adapts the image-window construction used for thin-disk images of compact naked singularity spacetimes to the Brans--Dicke metric used throughout the thesis.  The output is a side-by-side figure: the left panel shows the accumulated photon azimuth \(\phi(b)\) and the allowed observer windows, and the right panel shows the corresponding observer-screen image curves \((\alpha,\beta)\).
+
+\paragraph{Geometry and units.}
+The metric functions are the same as in Notebook 1:
+\[
+ds^2=-f\,dt^2+g\,dr^2+h(d\theta^2+\sin^2\theta\,d\phi^2),
+\qquad
+f=X^A,\quad g=X^B,\quad h=r^2X^{1+B}.
+\]
+All impact parameters and screen coordinates are plotted in units \(G_{\infty}M\).  The source orbit radius used in the simplified notebook is
+\[
+r_{\rm src}=9M,
+\]
+and the observer is placed at a large finite radius
+\[
+r_{\rm obs}=5000M
+\]
+with inclination \(i=80^\circ\).
+
+\paragraph{Impact parameter and radial photon equation.}
+For a null geodesic in the equatorial plane, the conserved energy and angular momentum define the impact parameter
+\[
+b=\frac{L_\gamma}{E_\gamma}.
+\]
+Using \(ds^2=0\), the radial equation can be written in the form used numerically in the notebook:
+\[
+\left(\frac{d\phi}{dr}\right)^2
+=
+\frac{g(r,\omega)}
+{h(r,\omega)^2\left[\frac{1}{b^2f(r,\omega)}-\frac{1}{h(r,\omega)}\right]}.
+\]
+Therefore the positive accumulated-azimuth integrand is
+\[
+\frac{d\phi}{dr}
+=
+\frac{\sqrt{g(r,\omega)}}
+{h(r,\omega)
+\sqrt{\frac{1}{b^2f(r,\omega)}-\frac{1}{h(r,\omega)}}}.
+\]
+The radicand must be non-negative.  This is one of the main numerical consistency checks in the code.
+
+\paragraph{Direct and turning branches.}
+The direct branch corresponds to a photon that travels monotonically from the source radius to the observer radius:
+\[
+\phi_{\rm dir}(b;\omega)
+=
+\int_{r_{\rm src}}^{r_{\rm obs}}
+\frac{d\phi}{dr}\,dr.
+\]
+The turning branch is parameterized by a radial turning point \(r_0<r_{\rm src}\).  At the turning point, the radial momentum vanishes and the impact parameter is
+\[
+b(r_0;\omega)=
+\sqrt{\frac{h(r_0,\omega)}{f(r_0,\omega)}}.
+\]
+The accumulated azimuth is
+\[
+\phi_{\rm turn}(r_0;\omega)
+=
+\int_{r_0}^{r_{\rm src}}\frac{d\phi}{dr}\,dr
++
+\int_{r_0}^{r_{\rm obs}}\frac{d\phi}{dr}\,dr.
+\]
+The notebook evaluates this branch in terms of \(r_0\), then maps it to \(b(r_0)\).
+
+\paragraph{Lower radial boundary.}
+For \(\omega>-4/3\), the turning branch is sampled outside the photon sphere:
+\[
+r_0>r_{\rm ph}+\epsilon.
+\]
+For the formal subcritical continuation \(-3/2<\omega<-4/3\), the external photon sphere is absent, and the sampling starts outside the singular boundary:
+\[
+r_0>r_{\rm sing}+\epsilon.
+\]
+This is a numerical regularization of the exterior domain and is not interpreted as a physical photon sphere.
+
+\paragraph{Observer-window condition.}
+The notebook does not label images merely by bands \(k\pi\leq\phi<(k+1)\pi\).  Instead it uses the source-observer geometry.  For each screen angle \(\eta\) and image order \(k\), the observer-window azimuth is
+\[
+\phi_{\rm obs}^{(k)}(\eta;i)
+=
+k\pi+
+\arccos\left[
+-\frac{\sin\eta\tan i}
+{\sqrt{1+\sin^2\eta\tan^2 i}}
+\right].
+\]
+The window bounds shown in the left panel are
+\[
+\phi_{\min}^{(k)}=\min_{\eta\in[0,2\pi]}\phi_{\rm obs}^{(k)}(\eta;i),
+\qquad
+\phi_{\max}^{(k)}=\max_{\eta\in[0,2\pi]}\phi_{\rm obs}^{(k)}(\eta;i).
+\]
+The \(k\)-th observable image curve is obtained by solving
+\[
+\phi_{\rm branch}(b;\omega)=\phi_{\rm obs}^{(k)}(\eta;i)
+\]
+for \(b\) along the direct or turning branch.
+
+\paragraph{Screen map.}
+After inversion, the observer-screen coordinates are
+\[
+\alpha=b\cos\eta,\qquad
+\beta=b\sin\eta.
+\]
+The curves are geometric image loci; they are not flux maps.  Flux weighting belongs to the radiation notebooks.
+
+\paragraph{Image-order meaning.}
+The integer \(k\) labels the observer-window order produced by the source-observer geometry.  In the displayed curves, \(k=0\) is the direct image, \(k=1\) is the secondary image, and \(k=2\) is the tertiary image.  Higher orders are increasingly compressed and are not emphasized in the simplified notebook.
+
+\paragraph{Implemented functions.}
+The functions \texttt{PhiDirect} and \texttt{PhiTurning} evaluate the two accumulated-azimuth branches.  \texttt{phiObsFamily} defines \(\phi_{\rm obs}^{(k)}\).  \texttt{BuildScreenSegments} constructs the \((\alpha,\beta)\) curves from the inverted branch data.  The functions \texttt{SplitByGap} and related segment logic prevent Mathematica from drawing false straight lines across gaps in the sampled image curves.
+
+\paragraph{Mathematica-specific numerical choices.}
+The turning integral has an integrable square-root behavior near \(r=r_0\).  To improve numerical stability, the notebook substitutes
+\[
+r=r_0+u^2,
+\qquad
+dr=2u\,du,
+\]
+so that the lower-limit singular behavior is softened before \texttt{NIntegrate} is applied.  Cosine clustering is used for broad branch sampling, while logarithmic offset clustering is used near \(r_{\rm sing}\) or \(r_{\rm ph}\) when high resolution is needed close to a boundary.  Interpolation is used only after finite real branch samples have been selected.
+
+\paragraph{References.}
+The geometric-window idea is adapted from image-formation studies of thin disks around naked singularities, especially Ref.~\cite{Gyulchev2020}.  The present notebook changes the metric and the physical branch conditions to the Brans--Dicke geometry; it does not copy fixed window boundaries from the reference spacetime.

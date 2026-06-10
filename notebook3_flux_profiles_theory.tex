@@ -1,0 +1,134 @@
+\subsection{Notebook 3: Novikov--Thorne Flux Profiles}
+
+\paragraph{Purpose.}
+This notebook computes the emitted thin-disk flux profile \(F_{\rm em}(r,\omega)\) for selected Brans--Dicke couplings.  It is a radial matter-disk calculation, not a photon image calculation.  Each curve describes the local radiation emitted by circular disk matter at radius \(r\), normalized by a common reference maximum.
+
+\paragraph{Metric and matter-orbit domain.}
+The same static spherical metric is used:
+\[
+ds^2=-f\,dt^2+g\,dr^2+h(d\theta^2+\sin^2\theta\,d\phi^2).
+\]
+The disk matter must lie in the exterior domain
+\[
+r>r_{\rm sing}=2\eta.
+\]
+It must also move on admissible circular timelike orbits.  These are matter-orbit conditions, not photon conditions.
+
+\paragraph{Circular timelike orbits.}
+For a circular equatorial orbit, the angular velocity is
+\[
+\Omega^2(r,\omega)=\frac{f_{,r}(r,\omega)}{h_{,r}(r,\omega)}.
+\]
+For the Brans--Dicke metric this is implemented analytically as
+\[
+\Omega^2(r,\omega)
+=
+\frac{
+A(\omega)\eta(\omega)X(r,\omega)^{A(\omega)-B(\omega)-1}
+}{
+r^2\left[r+\eta(\omega)(B(\omega)-1)\right]
+}.
+\]
+The specific energy and angular momentum are
+\[
+E(r,\omega)
+=
+\frac{f(r,\omega)}
+{\sqrt{f(r,\omega)-h(r,\omega)\Omega^2(r,\omega)}},
+\]
+\[
+L(r,\omega)
+=
+\frac{h(r,\omega)\Omega(r,\omega)}
+{\sqrt{f(r,\omega)-h(r,\omega)\Omega^2(r,\omega)}}.
+\]
+The consistency checks applied in the notebook are
+\[
+X>0,\qquad
+\Omega^2>0,\qquad
+f-h\Omega^2>0,
+\qquad
+E>0,\qquad
+L>0.
+\]
+
+\paragraph{Matter ISCO and inner edge.}
+The disk inner edge is determined from the outer stable circular timelike branch.  Define the fixed-\(L\) effective potential
+\[
+V_{\rm eff}(r;L)
+=
+f(r,\omega)\left(1+\frac{L^2}{h(r,\omega)}\right).
+\]
+A stable circular orbit satisfies
+\[
+\left.\frac{d^2V_{\rm eff}}{dr^2}\right|_{L=L(r,\omega)}>0.
+\]
+The formal inner edge used for physical thin-disk curves is
+\[
+r_{\rm in}(\omega)
+=
+\inf\{r:\ r \hbox{ belongs to the outer stable admissible circular timelike branch}\}.
+\]
+When a finite marginally stable orbit exists, this is the usual matter ISCO:
+\[
+r_{\rm in}=r_{\rm ISCO}.
+\]
+For the thesis-focus regime \(\omega>-4/3\), the expected hierarchy is
+\[
+r_{\rm sing}<r_{\rm ph}<r_{\rm in}.
+\]
+
+\paragraph{Formal subcritical continuation.}
+For \(-3/2<\omega<-4/3\), the formal photon sphere lies inside the singular surface and is not an exterior physical cutoff:
+\[
+r_{\rm ph}<r_{\rm sing}.
+\]
+If the exterior stable timelike branch extends down to the singular boundary, no finite exterior ISCO is selected.  The numerical curve is then evaluated from
+\[
+r_{\rm in}=r_{\rm sing}+\epsilon,
+\]
+only as a formal exterior limiting cutoff.  This \(\epsilon\) is a regulator and not an astrophysical disk edge.
+
+\paragraph{Flux formula.}
+The notebook uses the Novikov--Thorne/Page--Thorne flux expression for a stationary thin disk:
+\[
+F_{\rm em}(r,\omega)
+=
+-\frac{\dot M_0}
+{4\pi\sqrt{f(r,\omega)g(r,\omega)h(r,\omega)}}
+\frac{\Omega_{,r}(r,\omega)}
+{\left[E(r,\omega)-\Omega(r,\omega)L(r,\omega)\right]^2}
+\int_{r_{\rm in}}^{r}
+\left(E-\Omega L\right)L_{,r}\,dr.
+\]
+The simplified notebook sets the overall accretion-rate scale to unity because the figure compares shapes and relative amplitudes.  The factor
+\[
+\sqrt{fgh}
+\]
+is the static spherical metric volume factor entering the Page--Thorne expression after restricting to the equatorial disk.
+
+\paragraph{Normalization.}
+The plotted quantity is
+\[
+\frac{F_{\rm em}(r,\omega)}{F_{\rm ref,max}},
+\]
+where \(F_{\rm ref,max}\) is the maximum emitted flux of the reference curve, currently \(\omega_{\rm ref}=0\).  This common normalization allows different \(\omega\)-curves to be compared on one axis.  It is not a per-curve normalization.
+
+\paragraph{Dashed radial markers.}
+The thin dashed vertical markers identify the radial cutoff associated with each plotted curve:
+\[
+\omega>-4/3:\qquad r_{\rm cut}=r_{\rm in},
+\]
+\[
+-3/2<\omega<-4/3:\qquad r_{\rm cut}=r_{\rm sing}=2\eta.
+\]
+For the subcritical curves the numerical flux starts at \(2\eta+\epsilon\), but the marker is placed at the limiting boundary \(2\eta\).
+
+\paragraph{Implemented functions.}
+\texttt{OmegaSq}, \texttt{SpecificEnergy}, and \texttt{SpecificAngularMomentum} implement the circular-orbit quantities.  \texttt{PhysicalCircularOrbitQ} applies the finite-real and timelike consistency checks.  \texttt{StableCircularOrbitQ} evaluates the second derivative of \(V_{\rm eff}\) at fixed \(L\).  \texttt{NearInnerDiskEdge} selects \(r_{\rm in}\) for the physical branch and \(r_{\rm sing}+\epsilon\) for the formal subcritical continuation.  \texttt{EmittedFluxProfile} assembles the radial grid, interpolates \(L(r)\) and \(\Omega(r)\), differentiates those interpolants, accumulates the Page--Thorne integral, and returns finite positive flux samples.
+
+\paragraph{Mathematica-specific numerical choices.}
+The profile uses a logarithmically clustered radial grid immediately outside \(r_{\rm in}\) because the flux changes rapidly near the inner edge.  A coarser linear grid is used farther out.  Interpolation is applied only after invalid orbit samples are removed.  The integral is accumulated with a trapezoidal rule over the accepted grid; this is more stable for the simplified notebook than repeatedly invoking nested numerical quadrature for every plotted radius.
+
+\paragraph{References.}
+The thin-disk flux expression follows the Novikov--Thorne and Page--Thorne framework \cite{NovikovThorne1973,PageThorne1974}.  The use of the marginally stable circular orbit as the thin-disk inner edge follows the standard relativistic disk interpretation developed for compact objects \cite{BardeenPressTeukolsky1972,PageThorne1974}.  The connection between no-photon-sphere compact objects and distinctive thin-disk image structures is discussed in Ref.~\cite{Gyulchev2020}.

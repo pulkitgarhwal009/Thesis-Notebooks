@@ -1,0 +1,95 @@
+\subsection{Notebook 1: Geometry, Photon Sphere, and Shadow Scale}
+
+\paragraph{Purpose.}
+This notebook fixes the geometric baseline used by the later image-formation and radiation notebooks.  It evaluates the exterior Brans--Dicke metric functions, the scalar field normalization, the singular surface, the external photon sphere when it exists, and the corresponding critical impact scale.  The output is a two-panel plot of \(r_{\rm ph}(\omega)\) and \(b_{\rm sh}(\omega)\), compared with the Schwarzschild reference values.
+
+\paragraph{Units and notation.}
+The calculation uses
+\[
+c=G_{\infty}=M=1,
+\qquad
+G_{\infty}:=\Phi_0^{-1}.
+\]
+All plotted lengths therefore represent dimensionless asymptotic lengths in units \(G_{\infty}M\).  The symbol \(\Phi\) is reserved for the Brans--Dicke scalar field, while \(\phi\) is reserved for azimuthal angle or accumulated photon azimuth in the image-formation notebook.
+
+\paragraph{Metric ansatz.}
+The exterior static spherical line element is written as
+\[
+ds^2=-f(r,\omega)\,dt^2+g(r,\omega)\,dr^2
+      +h(r,\omega)\left(d\theta^2+\sin^2\theta\,d\phi^2\right),
+\]
+with
+\[
+f=X^A,\qquad
+g=X^B,\qquad
+h=r^2X^{1+B},\qquad
+X(r,\omega)=1-\frac{2\eta(\omega)}{r}.
+\]
+The Brans--Dicke parameter functions used in the notebook are
+\[
+\Phi_0(\omega)=\frac{2\omega+4}{2\omega+3},
+\qquad
+A(\omega)=\sqrt{\frac{2\omega+4}{2\omega+3}},
+\]
+\[
+B(\omega)=-\frac{\omega+1}{\omega+2}A(\omega),
+\qquad
+\eta(\omega)=\frac{M}{A(\omega)}.
+\]
+The scalar field is represented by
+\[
+\Phi(r,\omega)=\Phi_0(\omega)X(r,\omega)^{-\{A(\omega)+B(\omega)\}/2}.
+\]
+The branch \(\omega>-3/2\) keeps \(A(\omega)\) real.  The thesis-physical photon-sphere branch is taken to be \(\omega>-4/3\).  The interval \(-3/2<\omega<-4/3\) is retained only as a formal continuation when needed for diagnostics.
+
+\paragraph{Singular surface.}
+The metric functions are singular or degenerate at
+\[
+r_{\rm sing}(\omega)=2\eta(\omega).
+\]
+The exterior coordinate domain is \(r>r_{\rm sing}\).  This is a geometric boundary of the solution, not a photon-orbit or matter-orbit condition.
+
+\paragraph{Photon sphere.}
+For a static spherical metric, null circular orbits are located by extremizing the impact-parameter function
+\[
+b^2(r)=\frac{h(r,\omega)}{f(r,\omega)}.
+\]
+Equivalently,
+\[
+\frac{d}{dr}\left(\frac{h}{f}\right)=0.
+\]
+With the metric above this gives the formal photon-sphere radius
+\[
+r_{\rm ph}(\omega)=\eta(\omega)\left[1+A(\omega)-B(\omega)\right].
+\]
+The radius is physically exterior only when
+\[
+r_{\rm ph}(\omega)>r_{\rm sing}(\omega),
+\]
+which is the branch represented in the main physical plots.  In the thesis convention this is the \(\omega>-4/3\) regime.  If the formal value lies below \(r_{\rm sing}\), it is not an exterior photon sphere and should not be used as a physical shadow boundary.
+
+\paragraph{Shadow scale.}
+The critical impact parameter is
+\[
+b_{\rm sh}(\omega)
+=
+\left.\sqrt{\frac{h(r,\omega)}{f(r,\omega)}}\right|_{r=r_{\rm ph}(\omega)}.
+\]
+This is the asymptotic impact scale associated with the external photon sphere.  It is a null-geodesic quantity and should not be confused with a matter disk radius such as \(r_{\rm in}\) or \(r_{\rm ISCO}\).
+
+\paragraph{Schwarzschild reference.}
+The notebook overlays the general-relativistic Schwarzschild limits
+\[
+r_{\rm ph}^{\rm Schw}=3M,\qquad
+b_{\rm sh}^{\rm Schw}=3\sqrt{3}\,M.
+\]
+These are plotted as reference levels in the same asymptotic length units.
+
+\paragraph{Implemented functions.}
+The Mathematica functions \texttt{Phi0OfOmega}, \texttt{AOfOmega}, \texttt{BOfOmega}, and \texttt{EtaOfOmega} define the parameter map.  The functions \texttt{fMetric}, \texttt{gMetric}, and \texttt{hMetric} define the metric coefficients.  The functions \texttt{rPhotonFormal} and \texttt{bShadowFormal} implement the analytic formulas above, while \texttt{rPhotonPhysical} and \texttt{bShadowPhysical} restrict the displayed physical branch to \(\omega>-4/3\).
+
+\paragraph{Numerical method and plot construction.}
+No numerical geodesic integration is required in this notebook.  The plotted functions are analytic functions of \(\omega\).  The only numerical choices are sampling density and plot range.  The vertical marker at \(\omega=-4/3\) identifies the transition between the external photon-sphere regime and the formal no-external-photon-sphere continuation.
+
+\paragraph{References.}
+The Brans--Dicke scalar-tensor theory was introduced in Ref.~\cite{BransDicke1961}, and the exterior Brans class solutions are discussed in Ref.~\cite{Brans1962}.  The use of circular photon orbits and their impact parameter as shadow scales follows the standard null-geodesic interpretation of compact-object shadows; recent Brans--Dicke naked-singularity shadow applications are discussed in Ref.~\cite{BDShadow2025}.
